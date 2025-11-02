@@ -1,78 +1,270 @@
-"""El objetivo general del ejercicio es crear una serie de funciones que nos permitan realizar operaciones 
-sobre un texto.
+from util_package.text_manager import *
 
-Para este ejercicio, no se debe usar la función split de Python. En vez de ello, deberás  usar las 
-siguientes funciones auxiliares que serán de gran ayuda al resolver el ejercicio. Asimismo, se pueden 
-elegir crear nuevas funciones adicionales. A continuación, presentaremos una descripción de estos métodos:
+def is_palindrome_word(text):
+    """ funció per saber un text és palindrom o no
 
-* is_newline(character): Es una función que detecta el final de una oración. Deberás suponer que las frases 
-están separadas por "\n" (nueva línea). Si el carácter es este símbolo, devolverá True.
+        Paràmetres:
+        - text: text a saber si és palindrom o no
 
-* is_space(character): Es una función que detecta si un carácter es un espacio en blanco. Si el carácter es 
-este símbolo, devolverá True.
+        Retorna:
+        True si el text és palindrom
+        False si el text no és palindrom
+    """
 
-* remove_punctuation_marks(cad): Una función que elimina los signos de puntuación de una palabra o un texto. 
-Este método devuelve como resultado una cadena de caracteres sin signos de puntuación.
+    leng=len(text)
 
-Las funciones descritas en el apartado anterior forman parte del módulo denominado 'text_manager.py', por lo tanto, 
-es preciso importar estas en el módulo 'ejb1_x1_main.py', el cual es el módulo principal en el que desarrollaremos 
-nuestra solución. 
-En este ejercicio utilizaremos  la variable "TEXT" de tipo cadena de caracteres(definida en el módulo text_manager.py), 
-la cual será empleada en cada una de las siguientes funciones como parámetro. Los métodos que se solicita 
-desarrollar son:
+    # casos extems on no cal recursivitat
+    if leng==1 or leng==0:
+        return True
 
-* find_largest_word(text): Un método que permite detectar la palabra más larga en un texto. Este método debe 
-devolver como resultado una cadena de caracteres correspondiente a la palabra más larga. Al evaluar la palabra
-no debe contener signos de puntuación. 
-
-* is_palindrome_word(word): Es una función recursiva que nos permitirá detectar si una palabra es palíndromo. 
-Un palíndromo es una palabra que se lee igual en un sentido que en otro. Por ejemplo las siguientes palabras son 
-palíndromos: Ata; Aviva; Azuza; Apa; Afromorfa. Para el ejercicio, el texto se encuentra en lengua inglesa, 
-por lo que no se requiere realizar ningún tipo de acción en relación con tildes o acentos. Al evaluar la palabra 
-no debe contener signos de puntuación. El valor que devuelve es de tipo booleano. Si es un palíndromo devolverá 
-"True", y en el caso contrario "False". 
-
-* count_palindrome_words(text): Se trata de una función que nos permitirá enumerar las apariciones de palíndromos 
-en el texto, por lo tanto, esta retorna un número entero. Para esto debemos hacer uso de la anterior 
-función is_palindrome_word(word).
-
-* find_size_largest_sentence(text, filter): Se trata de una función que permite encontrar el tamaño de la oración 
-más larga cuyo valor de filtro esté en esa sentencia. Si no existe una oración que coincida con el filtro deberá 
-lanzar una excepción del tipo ValueError. El valor a retornar es un número entero que representa la longitud de 
-la cadena en cuestión. 
-Por ejemplo: si se invoca a la función con los parámetros text = "Hola, Pepe.\n¿Cómo estás, amigo?", el parámetro
-filter = "a", este debe devolver 19, ya que en la segunda oración "¿Cómo estás, amigo?", se encuentra incluido 
-el valor pasado como filtro y la oración tiene una longitud de la cadena de texto más larga. 
-"""
-# Add your imports here
-
-
+    # mirem si la longitud del text passat és parell o senar)
+    if len(text) % 2 == 0:
+        inici=0
+        #indexem text fins leng-1 perque és zero based
+        if text[inici]==text[leng-1]:
+            #indica un possible palindrom perque l'inici i final son iguals
+            #treiem la 1a i última posicio del text
+            
+            #tenim un possible palindrom, canviem el valor de resultat a veritat
+            #tornar a cridar amb els següents caracters inici 1 i final leng-1
+            xxresultat=is_palindrome_word(text[inici+1:len(text)-1])
+            return xxresultat
+        else:
+            #els 2 caracters no son iguals per tant ja no és palindrom
+            xresultat=False
+            return xresultat
+    else:
+        # si és senar
+        # convertim a minúscula perquè és el que demana el test
+        if text[0].lower() == text[-1].lower():
+            xresultat = True
+            return is_palindrome_word(text[1:-1])
+        else:
+            xresultat = False
+            return xresultat
 
 def find_largest_word(text):
-    # Write here your code
-    pass
+    """ funció per trobar la paraula més llarga
+
+        Paràmetres:
+        - text: text on buscar la paraula més llarga
+
+        Retorna:
+        - gran: tamany de la paraula més llarga trobada
+    """
+
+    temptext=""
+    # llista temporal de paraules creades sense espais ni signes de puntuacio
+    templlista=[]
+
+    # recorrem tot el text, creant una cadena de caracters diferents d'espais i sense signes de puntuacio
+    for caracter in text:
+        if not is_space(caracter) and not is_newline(caracter):
+            temptext=temptext+caracter
+        else:
+            # una vegada tenim la paraula "neta", l'afegim a la llista temporal i sense signes de puntuacio
+            templlista.append(remove_punctuation_marks(temptext))
+            #netegem la variable temporal, per començar amb una nova paraula
+            temptext=""
+
+    # afegim la ultima paraula no tractada dins el bucle
+    templlista.append(remove_punctuation_marks(temptext))
+
+    # eliminem duplicat convertint al tipus de dada set, que esborra duplicats automaticament
+    print(templlista)
+    setsenseduplicats=set(templlista)
+    print(setsenseduplicats)
+
+    # podem reutilitzar la mateixa llista temporal
+    templlista=list(setsenseduplicats)
+
+    # el mes gran es ..., busquem com a clau la longitud de la paraula
+    gran = max(templlista, key=len)
+    print(gran)
+    # retornem l'ultim element que serà el més gran
+    return gran
+
+def count_palindrome_words(text): 
+    """ funció per comptar la quantitat de palindroms que conté un text
+
+        Paràmetres:
+        - text: text on buscar els palindroms
+
+        Retorna:
+        - palindrom_counter: número de palindroms trobats
+    """
+
+    palindrom_counter=0
+    temptext=""
+    for caracter in text:
+        if not is_space(caracter) and not is_newline(caracter):
+#        if not is_newline(caracter):
+            temptext=temptext+caracter
+        else:
+            # hem construit una paraula i mirem si es palindrom
+#            if len(temptext)==0:
+#                return 0
+            temptext2 = remove_punctuation_marks(temptext)
+#            if temptext2 != '':
+            if len(temptext2) > 2:
+                if is_palindrome_word(temptext2):
+                    palindrom_counter +=1
+            # netegem la variable temporal de la paraula construida, per començar amb la següent iteració del bucle
+            temptext=""
+
+    # si temptext no acaba en " ", hem de tornar a comprobar si és palindrom o no
+    if temptext!="":
+        temptext2 = remove_punctuation_marks(temptext)
+        if len(temptext2) > 2:
+            if is_palindrome_word(temptext2):
+                palindrom_counter +=1
+
+    return palindrom_counter
+
+def find_size_largest_sentence(text, filter): 
+    """ funció per trobar el tamany de la sentència més llarga donat un 
+        filtre d'entrada
+
+        Paràmetres:
+        - text: text on estan les paraules a buscar
+        - filter: filtre o text a buscar dins la paraula
+
+        Retorna:
+        - len(tempelement): longitud de la paraula que conté el filtre
+    """
+
+    # comprobem si hi ha text
+    if len(text)==0:
+        raise Exception ("Sentencia buida")
+    
+    # llençar excepció del tipus ValueError
+    tempsentence=""
+    tempset=set()
+
+    # construim la sentencia fins trobar el primer salt de linea amb la funcio is_newline
+    for caracter in text:
+        if not is_newline(caracter):
+            tempsentence=tempsentence+caracter
+        else:
+            tempset.add(tempsentence)
+            # reiniciem valor
+            tempsentence=""
+    # si la sentencia passada com a parametre no conté \n 
+    # també fem la comprobació entenent que només hi ha 1 sentencia i s'aplica la resta 
+    # d'algorisme igualment
+    if len(tempset)==0:
+        tempset.add(tempsentence)
+
+    # per cada sentencia trobada, apliquem el filtre passat com a parametre
+    # busquem la sentencia més gran
+    tamanysentencia=0
+    max=0
+    for element in tempset:
+        if filter in element:
+            tamanysentencia=len(element)
+            if tamanysentencia > max:   
+                max = tamanysentencia
+
+    if max == 0:
+        raise ValueError ("La sentencia no conté el filtre a buscar")
+    
+    return max
+   
+# El codi només s'executa quan si llencem el codi directament, no des de el pytest
+if __name__ == "__main__":
+
+    find_size_largest_sentence(TEXT, "paws")
+    #find_size_largest_sentence(TEXT, "Texto No existe")
+    find_largest_word(TEXT)
+    is_palindrome_word("Ababa")
+    count_palindrome_words(TEXT)
+    count_palindrome_words("civic, radar, level, rotor, kayak, madam, and refer.")
+    count_palindrome_words(" Kayak; deified; Rotator; Repaper; deed; peep; wOw; nOOn; cIvic; racecar; lEvEl; mom; bird rib.")
+    count_palindrome_words("The is no palindrome\nAta; Aviva; Azuza; Apa; Afromorfa")
+    count_palindrome_words("a r e r\nAta; Azuza; Apa; aa rr")
+
+    ##################################################################################################################
+
+    # tests per find_size_largest_sentence(text, filter): 
+    textlist=[
+        "Hola, Pep.\n¿Cómo estás, amigo?\n",
+        "Les funcions descrites a l'apartat anterior formen part del mòdul anomenat 'text_manager.py', per tant, cal importar aquestes al mòdul 'ejb1_x1_main.py', mòdul principal en què desenvoluparàs la solució. \nEn aquest exercici utilitzaràs la variable TEXT de tipus cadena de caràcters (definida al mòdul text_manager), la qual serà emprada en cadascuna de les següents funcions com a paràmetre. Els mètodes que es demana desenvolupar són: \nfind_largest_word(text): Un mètode que permeti detectar la paraula més llarga d’un text. Aquest mètode ha de tornar com a resultat una cadena de caràcters corresponent a la paraula més llarga. En avaluar la paraula no ha de contenir signes de puntuació.",
+        ]
+    filter="a"
+    try:
+        for text in textlist:
+            print(f"El text: {text} amb el filtre: {filter} conté una sentencia de: ",find_size_largest_sentence(text, filter), " caracters")
+    except ValueError as e:
+        print(f"Hi ha hagut una excepció de valor: {e}")    
+    except Exception as e:
+        print(f"Hi ha hagut un error: {e}")
+
+    # tests per count_palindrome_words(text): 
+    textlist=[
+        "appa appa aaa ",
+        "appa appa aaa",
+        ]
+    for text in textlist:
+        print(f"El text: {text} conté: ",count_palindrome_words(text), "palindrom/s")
+
+    # tests per find_largest_word(text):
+    textlist=[
+        "...test ...test1...",
+        ".,.:",
+        "...test .",
+        "...aaa ,,,aa a :: ...aaa...aaa ,,,aa a :: ...aaa...aaa ,,,aa a :: ...aaa...aaa ,,,aa a :: ...aaa",
+        "findlargestwordtext: Un mètode que permeti ",
+        ]
+    for text in textlist:
+        print(f"El text original era: {text} el retornat es: ",find_largest_word(text))
 
 
-def is_palindrome_word(word):
-    # Write here your code
-    pass
+    # tests per remove_punctuation_marks
+    textlist=[
+        "",
+        ".,.:",
+        "test. un altre test: ,,",
+        "\n",
+        ]
+    for cad in textlist:
+        print(f"El text original era: {cad} el retornat es: ", remove_punctuation_marks(cad))
 
 
-def count_palindrome_words(text):
-    # Write here your code
-    pass
+    # tests per is_space
+    textlist=[
+        " ",
+        " a",
+        " a ",
+        "\n",
+        ]
+    for element in textlist:
+        print(f"El caracter \"{element}\" es espai: ", is_space(element))
 
+    #tests per is_newline
+    textlist=[
+        "\n",
+        "a\n",
+        "",
+        "aaa",
+        "\n\n\n",
+        ]
+    for element in textlist:
+        print(f"El caracter \"{element}\" es nova línea: ", is_newline(element))
 
-def find_size_largest_sentence(text, filter):
-    # Write here your code
-    pass
-
-
-# Si quieres probar tu código, descomenta las siguientes líneas y ejecuta el script
-#print("La palabra mas larga es:", find_largest_word(TEXT))
-#print("'aa' es un palíndromo su resultado es:", is_palindrome_word("aa"))
-#print("'abx' no un palíndromo su resultado es:", is_palindrome_word("abx"))
-#print("'a' es un palíndromo su resultado es:", is_palindrome_word("a"))
-#print("'Ababa' es palíndromo su resultado es:", is_palindrome_word("Ababa"))
-#print("El número de palabras identificadas como palíndromos es:", count_palindrome_words(TEXT))
-#print("El tamaño de la oración más larga con el filtro='a', es :", find_size_largest_sentence(TEXT, filter="a"))
+    # tests per is_palindrome_word 
+    textlist=[
+        "",
+        "a",
+        "aa",
+        "aaa",
+        "aba",
+        "abcba",
+        "a a",
+        "apa apa appa",
+        "racecar",
+        "\n",
+        "a man a plan a canal panama",
+        ]
+    for element in textlist:
+        TEXT2=element
+        print(f"El resultat pel text: {TEXT2} és: ",is_palindrome_word(TEXT2))
